@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fi Parking · Sign in</title>
+<style>*{box-sizing:border-box}body{font:16px system-ui;background:#0c172a;color:#eaf0fa;display:grid;place-items:center;min-height:96vh}form{width:min(92vw,390px);border-radius:20px;padding:30px;background:#152743}input,button{width:100%;padding:13px;margin:8px 0 18px;border:0;border-radius:8px;font:inherit}button{background:#79e1cf;font-weight:700;color:#142338}small{color:#79e1cf;letter-spacing:.12em}.error{color:#ffb7a8}</style>
+<form method="post"><small>UNIKL MIIT &nbsp; / &nbsp; SMART PARKING</small><h1>Sign in</h1><input type="hidden" name="csrf" value="{{session.csrf}}">
+<label>Username<input name="user" autocomplete="username" required></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+{% if error %}<p class="error">Sign-in failed.</p>{% endif %}<button>Sign in to the dashboard</button></form></html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniKL MIIT | Smart Parking SOC</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0b1224;
+      --elevated: #111b36;
+      --border: #1f2f54;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 24px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 12%, rgba(139, 92, 246, 0.18), transparent 42%),
+        var(--bg);
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(17, 27, 54, 0.92), rgba(11, 18, 36, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      background: linear-gradient(90deg, #ffffff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill.glow {
+      border-color: rgba(139, 92, 246, 0.55);
+      color: #c4b5fd;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      margin-bottom: 14px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .slot {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .bay {
+      height: 76px;
+      border-radius: 10px;
+      border: 1px dashed rgba(139, 92, 246, 0.45);
+      background: rgba(5, 8, 17, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .bay strong {
+      font-size: 1.35rem;
+      color: #c4b5fd;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--purple);
+      transform: translateY(-1px);
+    }
+
+    .btn-main {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border: none;
+      color: #fff;
+    }
+
+    .alert-box {
+      background: var(--elevated);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>UniKL MIIT | Smart Parking SOC</h1>
+        <p>2-Slot ESP32 Telemetry &bull; MQTT &amp; oneM2M 4103 Monitoring &bull; SQLite Audit</p>
+      </div>
+      <div class="pills"><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{session.csrf}}"><button>{{session.user}} · Sign out</button></form>
+        <span class="pill glow" id="onem2m-pill">{{ "SIMULATION" if demo else "oneM2M: Check Node-RED" }}</span>
+        <span class="pill" id="mqtt-pill">{{ "MQTT: Off" if demo else "MQTT: Waiting" }}</span>
+        <span class="pill" id="time-pill">Syncing...</span>
+      </div>
+    </header>
+
+    <section class="grid-3">
+      <div class="card">
+        <div class="kpi-label">Parking Occupancy</div>
+        <div class="kpi-val" id="occ-val">-- / 2</div>
+        <div class="kpi-sub">{{ "Simulated device" if demo else "ESP32 node" }}: ESP32_PARK_01</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Access Denials (oneM2M 4103)</div>
+        <div class="kpi-val" id="denial-val">0</div>
+        <div class="kpi-sub">{{ "Simulated test events" if demo else "Confirmed by Mobius · 7 days" }}</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Active Alerts</div>
+        <div class="kpi-val" id="alert-val">0</div>
+        <div class="kpi-sub">Open security &amp; plausibility events</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="section-title">{{ "Simulated Parking Bays" if demo else "Live Parking Bays" }}</div>
+        <div class="section-sub">Occupied &le; 5 cm &bull; Topic: uniKL/smartparking/status</div>
+        <div class="slots">
+          <div class="slot">
+            <div class="slot-top">
+              <strong>SLOT 01</strong>
+              <span class="badge warn" id="s1-badge">WAITING</span>
+            </div>
+            <div class="bay">
+              <strong>P1</strong>
+              <span class="muted" id="s1-dist">--</span>
+            </div>
+            <div class="muted">TRIG GPIO 14 / ECHO GPIO 27<br/>LEDs: GPIO 25 (G) / GPIO 26 (R)</div>
+          </div>
+
+          <div class="slot">
+            <div class="slot-top">
+              <strong>SLOT 02</strong>
+              <span class="badge warn" id="s2-badge">WAITING</span>
+            </div>
+            <div class="bay">
+              <strong>P2</strong>
+              <span class="muted" id="s2-dist">--</span>
+            </div>
+            <div class="muted">TRIG GPIO 13 / ECHO GPIO 34<br/>LEDs: GPIO 33 (G) / GPIO 32 (R)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+
+        <div class="section-title">ESP32 &amp; Mosquitto</div>
+        <div class="section-sub">The dashboard receives both parking bays directly over MQTT.</div>
+        <div class="slot">
+          <strong>Local broker</strong>
+          <p class="muted">127.0.0.1:8883 · mutual TLS</p>
+          <br>
+          <strong>Mobius delivery</strong>
+          <p class="muted">Last write via the local CSE front end. Config v{{policy.version}} · OFFLINE after {{policy.stale_seconds}} s without valid readings.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Active Alerts</div>
+      <div class="section-sub">Resolve open incidents once verified</div>
+      <div id="alerts-list"><div class="muted">No active alerts.</div></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Recent Security &amp; Telemetry Events</div>
+      <div class="section-sub">Logged in {{ db_name }}</div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Source</th>
+              <th>Device</th>
+              <th>Event</th>
+              <th>Summary</th>
+              <th>Severity</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="events-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function resolveAlert(id) {
+      await fetch(`/api/alerts/${id}/action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Fi-CSRF": {{ session.csrf|tojson }} },
+        body: JSON.stringify({ status: "RESOLVED", response_action: "MITIGATED_BY_SOC" }),
+      });
+      loadData();
+    }
+
+    // Record the first visible rendering of an alert, never a background-tab poll.
+    // Server times are used for both creation and acknowledgement.
+    const observer = new IntersectionObserver((entries)=>{
+      const nodes=entries.filter(e=>e.isIntersecting && e.intersectionRatio>=0.5).map(e=>e.target);
+      if(!nodes.length) return;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(document.visibilityState!=="visible") return;
+        const ids=nodes.filter(n=>{
+          const r=n.getBoundingClientRect();
+          return n.isConnected && (Math.min(innerHeight,r.bottom)-Math.max(r.top,0))>=r.height/2;
+        }).map(n=>Number(n.dataset.alertId));
+        if(ids.length) fetch("/api/visible",{
+          method:"POST",headers:{"Content-Type":"application/json","X-Fi-CSRF":{{ session.csrf|tojson }}},
+          body:JSON.stringify(ids)
+        }).catch(()=>{});
+      }));
+    },{threshold:0.5});
+    async function loadData() {
+      try {
+        const res = await fetch("/api/dashboard");
+        if(res.status===401){location.replace("/login");return;}
+        const data = await res.json();
+        const cur = data.current;
+
+        const demo = {{ demo|tojson }};
+        document.getElementById("onem2m-pill").textContent =
+          demo ? "SIMULATION" : "oneM2M: " + cur.onem2m_status;
+        document.getElementById("mqtt-pill").textContent = demo ? "MQTT: Off" :
+          (cur.mqtt_connected ? "MQTT: Connected" : "MQTT: Standby");
+        document.getElementById("time-pill").textContent = cur.updated_at;
+
+        const states = [cur.slot_1, cur.slot_2];
+        states.forEach((status, index) => {
+          const n = index + 1;
+          const badge = document.getElementById("s" + n + "-badge");
+          badge.textContent = status;
+          badge.className = "badge " + (status === "OCCUPIED" ? "err" : status === "VACANT" ? "ok" : "warn");
+          const distance = cur["dist_" + n];
+          document.getElementById("s" + n + "-dist").textContent =
+            distance == null ? "--" : distance + " cm";
+        });
+        const known = states.every(s => s === "OCCUPIED" || s === "VACANT");
+        document.getElementById("occ-val").textContent =
+          (known ? states.filter(s => s === "OCCUPIED").length : "--") + " / 2";
+        document.getElementById("denial-val").textContent = data.denial_count;
+
+        const openAlerts = (data.alerts || []).filter((a) => a.status !== "RESOLVED");
+        document.getElementById("alert-val").textContent = data.total;
+
+        const alertsEl = document.getElementById("alerts-list");
+        observer.disconnect();
+        alertsEl.replaceChildren();
+        for (const item of openAlerts) {
+          const box = document.createElement("div");
+          box.className = "alert-box";
+          const info = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = "#" + item.id + "  [" + item.severity + "] " + item.rule_name;
+          const detail = document.createElement("div");
+          detail.className = "muted";
+          detail.textContent = item.detail + " (" + item.created_at + ")";
+          const button = document.createElement("button");
+          button.textContent = "Resolve";
+          button.onclick = () => resolveAlert(item.id);
+          info.append(name, detail);
+          box.append(info); if ({{(session.user=="fi_admin")|tojson}}) box.append(button);
+          alertsEl.append(box);
+          box.dataset.alertId=String(item.id);
+          if(!item.visible_ts) observer.observe(box);
+        }
+        if (!openAlerts.length) {
+          const empty = document.createElement("div");
+          empty.className = "muted";
+          empty.textContent = "No active alerts.";
+          alertsEl.append(empty);
+        }
+        const tbody = document.getElementById("events-body");
+        tbody.replaceChildren();
+        for (const entry of (data.events || []).slice(0, 8)) {
+          const row = tbody.insertRow();
+          for (const key of ["id", "log_source", "device_id", "event_type", "summary", "severity", "recorded_at"]) {
+            row.insertCell().textContent = entry[key];
+          }
+        }
+        if (!tbody.rows.length) {
+          const cell = tbody.insertRow().insertCell();
+          cell.colSpan = 7;
+          cell.textContent = "No events recorded yet.";
+        }
+      } catch (e) {
+        document.getElementById("time-pill").textContent = "Offline";
+        for(const n of [1,2]){
+          const badge=document.getElementById("s"+n+"-badge");badge.textContent="OFFLINE";badge.className="badge warn";
+          document.getElementById("s"+n+"-dist").textContent="--";
+        }
+        document.getElementById("occ-val").textContent="-- / 2";
+      }
+    }
+
+    loadData();
+    setInterval(loadData, 2000);
+  </script>
+</body>
+</html>
